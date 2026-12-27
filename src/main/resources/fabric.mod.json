@@ -4,7 +4,13 @@
 	"version": "${version}",
 	"name": "PixelBuild",
 	"description": "Preview, position and instantly build pixel-art JSON files (2D grids of block texture names).",
-	"license": "All-Rights-Reserved",
+	"authors": ["secretnarwhal"],
+	"contact": {
+		"homepage": "https://github.com/secretnarwhal/pixelbuild",
+		"sources": "https://github.com/secretnarwhal/pixelbuild",
+		"issues": "https://github.com/secretnarwhal/pixelbuild/issues"
+	},
+	"license": "MIT",
 	"environment": "*",
 	"entrypoints": {
 		"main": ["dev.pixelbuild.PixelBuild"],

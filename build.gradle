@@ -45,3 +45,32 @@ java {
 	sourceCompatibility = JavaVersion.VERSION_21
 	targetCompatibility = JavaVersion.VERSION_21
 }
+
+jar { from("LICENSE") }
+
+// Runs the in-game test against the release jar in a normal, non-development game.
+tasks.register("gametestJar", Jar) {
+	from sourceSets.gametest.output
+	archiveClassifier = "gametest-dev"
+	destinationDirectory = layout.buildDirectory.dir("devlibs")
+}
+
+tasks.register("remapGametestJar", net.fabricmc.loom.task.RemapJarTask) {
+	inputFile = tasks.gametestJar.archiveFile
+	dependsOn tasks.gametestJar
+	archiveClassifier = "gametest"
+	destinationDirectory = layout.buildDirectory.dir("devlibs")
+	addNestedDependencies = false
+	classpath.from sourceSets.gametest.compileClasspath
+}
+
+dependencies {
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	productionRuntimeMods "net.fabricmc.fabric-api:fabric-client-gametest-api-v1:${fabricApi.moduleVersion("fabric-client-gametest-api-v1", project.fabric_api_version)}"
+}
+
+tasks.register("runProductionGameTest", net.fabricmc.loom.task.prod.ClientProductionRunTask) {
+	mods.from tasks.remapGametestJar
+	jvmArgs.addAll "-Dfabric.client.gametest", "-Dfabric.client.gametest.disableNetworkSynchronizer=true"
+	runDir = layout.buildDirectory.dir("run/production")
+}
